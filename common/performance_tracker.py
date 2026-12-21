@@ -192,6 +192,17 @@ def _get_cached_perks(ticker: str, close_price: float = 0.0) -> dict:
     set_cached_item(cache_key, data)
     return data
 
+def _repair_dividend_yield(details: dict):
+    """100倍で保存された過去の配当利回り("276.00%")を直す。
+
+    旧コードは % 単位の値をさらに100倍し、小数2桁で保存していた。元の値は
+    小数2桁までなので、壊れた値は必ず ".00%" で終わる。今の表記は小数1桁だけ
+    なので、正しい値には一致せず、何度実行しても結果は変わらない。
+    """
+    m = re.fullmatch(r"(\d+)\.00%", str(details.get("配当利回り") or ""))
+    if m:
+        details["配当利回り"] = f"{int(m.group(1)) / 100:.1f}%"
+
 def _enrich_details(item: dict, code: str, df: pd.DataFrame):
     """銘柄の指標(PER/PBR/EPS/配当/優待/ATR)を details に埋める。
 
@@ -256,10 +267,8 @@ def fetch_real_stock_metrics(code: str, df: pd.DataFrame) -> dict:
             
         div_yield = info.get("dividendYield")
         if div_yield is not None:
-            val = float(div_yield)
-            if val < 0.20:
-                val = val * 100
-            metrics["配当利回り"] = f"{round(val, 1)}%"
+            # yfinance(0.2.54以降)の dividendYield は最初から % 単位(2.76 = 2.76%)
+            metrics["配当利回り"] = f"{float(div_yield):.1f}%"
     except Exception as e:
         print(f"Metrics fetch note ({code}): {e}")
 
@@ -330,6 +339,9 @@ def update_signal_performance(force_refresh: bool = False):
 
     data_store = fetch_stock_data_robust(tickers, force_refresh=force_refresh)
     now_time_str = datetime.now().strftime("%m-%d %H:%M")
+
+    for item in history + real_portfolio:
+        _repair_dividend_yield(item.get("details") or {})
 
     for item in history:
         dt_val = item.get("date", "")
