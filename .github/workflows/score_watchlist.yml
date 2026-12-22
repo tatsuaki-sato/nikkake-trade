@@ -29,5 +29,5 @@ jobs:
           SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
           JQUANTS_API_KEY: ${{ secrets.JQUANTS_API_KEY }}
           TYPESAFE_API_KEY: ${{ secrets.TYPESAFE_API_KEY }}
-          CODES: ${{ github.event.inputs.codes }}
+          JQUANTS_RATE_LIMIT_PER_MIN: "55"
         run: python scripts/dividend_screen.py
