@@ -1,0 +1,33 @@
+name: Score Watchlist
+
+# 監視銘柄の今の点数を一覧表示する(手動実行用)。DB書き込み・通知はしない。
+on:
+  workflow_dispatch:
+    inputs:
+      codes:
+        description: '採点する銘柄コード(空白区切り、空なら監視銘柄すべて)'
+        required: false
+        default: ''
+  pull_request:
+    paths:
+      - 'scripts/score_watchlist.py'
+      - '.github/workflows/score_watchlist.yml'
+
+jobs:
+  score:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+          cache: 'pip'
+      - run: pip install -r requirements.txt
+      - name: Score watchlist
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+          JQUANTS_API_KEY: ${{ secrets.JQUANTS_API_KEY }}
+          TYPESAFE_API_KEY: ${{ secrets.TYPESAFE_API_KEY }}
+          CODES: ${{ github.event.inputs.codes }}
+        run: python scripts/score_watchlist.py $CODES

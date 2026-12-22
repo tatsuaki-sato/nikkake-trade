@@ -88,7 +88,8 @@ def get_stock_financial_perks(ticker: str, close_price: float = 0.0) -> dict:
         
         dy = info.get('dividendYield', None)
         if dy is not None:
-            res['dividend_yield'] = f"{dy * 100:.2f}%"
+            # yfinance(0.2.54以降)の dividendYield は最初から % 単位(2.76 = 2.76%)
+            res['dividend_yield'] = f"{float(dy):.1f}%"
             
         per = info.get('trailingPE', info.get('forwardPE', None))
         if per is not None:
