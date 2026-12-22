@@ -30,4 +30,4 @@ jobs:
           JQUANTS_API_KEY: ${{ secrets.JQUANTS_API_KEY }}
           TYPESAFE_API_KEY: ${{ secrets.TYPESAFE_API_KEY }}
           CODES: ${{ github.event.inputs.codes }}
-        run: python scripts/score_watchlist.py $CODES
+        run: python scripts/year_end_seasonality.py
